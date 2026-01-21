@@ -1,3 +1,4 @@
+using BuildingBlocks.Application;
 using BuildingBlocks.Domain;
 using Ordering.Domain.Events;
 using Ordering.Domain.ValueObjects;
@@ -36,69 +37,74 @@ public sealed class Order : Entity
         OrderDate = DateTime.UtcNow;
     }
 
-    public static Order Create(string customerName, string customerEmail, Address shippingAddress, List<OrderItem> items)
+    public static Result<Order> Create(string customerName, string customerEmail, Address shippingAddress, List<OrderItem> items)
     {
         if (string.IsNullOrWhiteSpace(customerName))
-            throw new ArgumentException("Customer name cannot be empty.", nameof(customerName));
+            return Result.Failure<Order>("Customer name cannot be empty.");
         
         if (string.IsNullOrWhiteSpace(customerEmail))
-            throw new ArgumentException("Customer email cannot be empty.", nameof(customerEmail));
+            return Result.Failure<Order>("Customer email cannot be empty.");
         
         if (!IsValidEmail(customerEmail))
-            throw new ArgumentException("Customer email is not valid.", nameof(customerEmail));
+            return Result.Failure<Order>("Customer email is not valid.");
         
         if (shippingAddress == null)
-            throw new ArgumentNullException(nameof(shippingAddress), "Shipping address cannot be null.");
+            return Result.Failure<Order>("Shipping address cannot be null.");
         
         if (items == null || items.Count == 0)
-            throw new ArgumentException("Order must contain at least one item.", nameof(items));
+            return Result.Failure<Order>("Order must contain at least one item.");
 
         var order = new Order(customerName, customerEmail, shippingAddress);
         order._items.AddRange(items);
         
         order.RaiseDomainEvent(new OrderPlacedEvent(order.Id, order.TotalAmount));
         
-        return order;
+        return Result.Success(order);
     }
 
-    public void ConfirmOrder()
+    public Result ConfirmOrder()
     {
         if (Status != OrderStatus.Pending)
-            throw new InvalidOperationException($"Cannot confirm order with status {Status}.");
+            return Result.Failure($"Cannot confirm order with status {Status}.");
         
         Status = OrderStatus.Confirmed;
+        return Result.Success();
     }
 
-    public void ShipOrder()
+    public Result ShipOrder()
     {
         if (Status != OrderStatus.Confirmed)
-            throw new InvalidOperationException($"Cannot ship order with status {Status}.");
+            return Result.Failure($"Cannot ship order with status {Status}.");
         
         Status = OrderStatus.Shipped;
+        return Result.Success();
     }
 
-    public void DeliverOrder()
+    public Result DeliverOrder()
     {
         if (Status != OrderStatus.Shipped)
-            throw new InvalidOperationException($"Cannot deliver order with status {Status}.");
+            return Result.Failure($"Cannot deliver order with status {Status}.");
         
         Status = OrderStatus.Delivered;
+        return Result.Success();
     }
 
-    public void CancelOrder(string reason)
+    public Result CancelOrder(string reason)
     {
         if (Status == OrderStatus.Delivered)
-            throw new InvalidOperationException("Cannot cancel a delivered order.");
+            return Result.Failure("Cannot cancel a delivered order.");
         
         if (Status == OrderStatus.Cancelled)
-            throw new InvalidOperationException("Order is already cancelled.");
+            return Result.Failure("Order is already cancelled.");
         
         if (string.IsNullOrWhiteSpace(reason))
-            throw new ArgumentException("Cancellation reason cannot be empty.", nameof(reason));
+            return Result.Failure("Cancellation reason cannot be empty.");
 
         Status = OrderStatus.Cancelled;
         
         RaiseDomainEvent(new OrderCancelledEvent(Id, reason));
+        
+        return Result.Success();
     }
 
     private static bool IsValidEmail(string email)

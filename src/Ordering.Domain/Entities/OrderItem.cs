@@ -1,3 +1,5 @@
+using BuildingBlocks.Application;
+
 namespace Ordering.Domain.Entities;
 
 public sealed class OrderItem
@@ -8,6 +10,11 @@ public sealed class OrderItem
     public decimal UnitPrice { get; private set; }
     public int Quantity { get; private set; }
 
+    private OrderItem()
+    {
+        ProductName = string.Empty;
+    }
+
     private OrderItem(Guid productId, string productName, decimal unitPrice, int quantity)
     {
         Id = Guid.NewGuid();
@@ -17,21 +24,21 @@ public sealed class OrderItem
         Quantity = quantity;
     }
 
-    public static OrderItem Create(Guid productId, string productName, decimal unitPrice, int quantity)
+    public static Result<OrderItem> Create(Guid productId, string productName, decimal unitPrice, int quantity)
     {
         if (productId == Guid.Empty)
-            throw new ArgumentException("ProductId cannot be empty.", nameof(productId));
+            return Result.Failure<OrderItem>("ProductId cannot be empty.");
         
         if (string.IsNullOrWhiteSpace(productName))
-            throw new ArgumentException("ProductName cannot be empty.", nameof(productName));
+            return Result.Failure<OrderItem>("ProductName cannot be empty.");
         
         if (unitPrice <= 0)
-            throw new ArgumentException("UnitPrice must be greater than zero.", nameof(unitPrice));
+            return Result.Failure<OrderItem>("UnitPrice must be greater than zero.");
         
         if (quantity <= 0)
-            throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
+            return Result.Failure<OrderItem>("Quantity must be greater than zero.");
 
-        return new OrderItem(productId, productName, unitPrice, quantity);
+        return Result.Success(new OrderItem(productId, productName, unitPrice, quantity));
     }
 
     public decimal GetTotalPrice() => UnitPrice * Quantity;

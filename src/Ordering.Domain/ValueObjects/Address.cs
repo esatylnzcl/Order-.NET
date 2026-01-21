@@ -1,3 +1,5 @@
+using BuildingBlocks.Application;
+
 namespace Ordering.Domain.ValueObjects;
 
 public sealed class Address
@@ -8,6 +10,15 @@ public sealed class Address
     public string Country { get; private set; }
     public string ZipCode { get; private set; }
 
+    private Address()
+    {
+        Street = string.Empty;
+        City = string.Empty;
+        State = string.Empty;
+        Country = string.Empty;
+        ZipCode = string.Empty;
+    }
+
     private Address(string street, string city, string state, string country, string zipCode)
     {
         Street = street;
@@ -17,21 +28,21 @@ public sealed class Address
         ZipCode = zipCode;
     }
 
-    public static Address Create(string street, string city, string state, string country, string zipCode)
+    public static Result<Address> Create(string street, string city, string state, string country, string zipCode)
     {
         if (string.IsNullOrWhiteSpace(street))
-            throw new ArgumentException("Street cannot be empty.", nameof(street));
+            return Result.Failure<Address>("Street cannot be empty.");
         
         if (string.IsNullOrWhiteSpace(city))
-            throw new ArgumentException("City cannot be empty.", nameof(city));
+            return Result.Failure<Address>("City cannot be empty.");
         
         if (string.IsNullOrWhiteSpace(country))
-            throw new ArgumentException("Country cannot be empty.", nameof(country));
+            return Result.Failure<Address>("Country cannot be empty.");
         
         if (string.IsNullOrWhiteSpace(zipCode))
-            throw new ArgumentException("ZipCode cannot be empty.", nameof(zipCode));
+            return Result.Failure<Address>("ZipCode cannot be empty.");
 
-        return new Address(street, city, state, country, zipCode);
+        return Result.Success(new Address(street, city, state, country, zipCode));
     }
 
     public override bool Equals(object? obj)
@@ -47,5 +58,15 @@ public sealed class Address
     public override int GetHashCode()
     {
         return HashCode.Combine(Street, City, State, Country, ZipCode);
+    }
+
+    public static bool operator ==(Address? left, Address? right)
+    {
+        return Equals(left, right);
+    }
+
+    public static bool operator !=(Address? left, Address? right)
+    {
+        return !Equals(left, right);
     }
 }
