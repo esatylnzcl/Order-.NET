@@ -14,7 +14,7 @@ public sealed class Order : Entity
     public Address ShippingAddress { get; private set; }
     public OrderStatus Status { get; private set; }
     public DateTime OrderDate { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public uint RowVersion { get; private set; }
     
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
     

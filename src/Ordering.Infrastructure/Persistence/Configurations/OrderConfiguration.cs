@@ -28,7 +28,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .IsRequired();
 
         builder.Property(o => o.RowVersion)
-            .IsRowVersion();
+            .IsRowVersion()
+            .HasColumnType("xid")
+            .HasColumnName("xmin")
+            .ValueGeneratedOnAddOrUpdate();
 
         builder.OwnsOne(o => o.ShippingAddress, address =>
         {

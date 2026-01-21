@@ -13,6 +13,7 @@ public sealed record OrderDto
     public string Status { get; init; } = string.Empty;
     public DateTime OrderDate { get; init; }
     public decimal TotalAmount { get; init; }
+    public uint RowVersion { get; init; }
     public List<OrderItemDto> Items { get; init; } = new();
 }
 

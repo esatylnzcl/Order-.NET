@@ -46,6 +46,8 @@ internal sealed class IdempotencyBehavior<TRequest, TResponse> : IPipelineBehavi
                 CreatedOnUtc = DateTime.UtcNow,
                 CachedResponse = JsonSerializer.Serialize(response, typeof(TResponse))
             });
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
         return response;

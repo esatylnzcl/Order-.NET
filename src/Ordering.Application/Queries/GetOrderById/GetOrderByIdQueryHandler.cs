@@ -28,6 +28,7 @@ public sealed class GetOrderByIdQueryHandler : IRequestHandler<GetOrderByIdQuery
             Status = order.Status.ToString(),
             OrderDate = order.OrderDate,
             TotalAmount = order.TotalAmount,
+            RowVersion = order.RowVersion,
             Items = order.Items.Select(item => new OrderItemDto
             {
                 ProductId = item.ProductId,

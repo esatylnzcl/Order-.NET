@@ -113,5 +113,5 @@ public sealed record OrderItemRequest
 public sealed record CancelOrderRequest
 {
     public string Reason { get; init; } = string.Empty;
-    public byte[] RowVersion { get; init; } = Array.Empty<byte>();
+    public uint RowVersion { get; init; }
 }
