@@ -84,6 +84,10 @@ artifacts/
 *.svclog
 *.scc
 
+## Environment Variables
+.env
+*.env
+
 ## OS
 .DS_Store
 Thumbs.db

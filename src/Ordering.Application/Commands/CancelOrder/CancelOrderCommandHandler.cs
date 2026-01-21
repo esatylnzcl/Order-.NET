@@ -25,6 +25,9 @@ public sealed class CancelOrderCommandHandler : IRequestHandler<CancelOrderComma
         if (order is null)
             return Result.Failure("Order not found.");
 
+        if (!order.RowVersion.SequenceEqual(request.RowVersion))
+            return Result.Failure("Order has been modified by another user. Please refresh and try again.");
+
         var cancelResult = order.CancelOrder(request.Reason);
         
         if (cancelResult.IsFailure)

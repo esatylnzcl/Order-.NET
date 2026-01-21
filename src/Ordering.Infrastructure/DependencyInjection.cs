@@ -19,6 +19,8 @@ public static class DependencyInjection
     {
         services.AddScoped<ConvertDomainEventsToOutboxMessagesInterceptor>();
 
+        var isDevelopment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development";
+
         services.AddDbContext<OrderingDbContext>((serviceProvider, options) =>
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -32,8 +34,11 @@ public static class DependencyInjection
                     errorCodesToAdd: null);
             });
 
-            options.EnableSensitiveDataLogging();
-            options.EnableDetailedErrors();
+            if (isDevelopment)
+            {
+                options.EnableSensitiveDataLogging();
+                options.EnableDetailedErrors();
+            }
         });
 
         services.AddScoped<IOrderRepository, OrderRepository>();
